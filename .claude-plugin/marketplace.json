@@ -1,0 +1,18 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "hkiei-stock-scanner",
+  "description": "投創教育 HKIEI 的免費 Claude skills：股票形態掃描",
+  "owner": {
+    "name": "投創教育 HKIEI",
+    "url": "https://hkiei.com"
+  },
+  "plugins": [
+    {
+      "name": "hkiei-stock-scanner",
+      "description": "美股及港股形態掃描，輸出互動 HTML 報告",
+      "source": "./",
+      "category": "productivity",
+      "homepage": "https://github.com/hkiei/hkiei-stock-scanner"
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+hkiei-stock-scanner 股票形態掃描 skill（投創教育 HKIEI）
+Copyright (c) 2026 投創教育 Hong Kong Investment and Entrepreneurship Institute (HKIEI)
+以 PolyForm Noncommercial License 1.0.0 授權，全文見 LICENSE。
+
+────────────────────────────────────────
+商標及標誌
+
+skills/hkiei-stock-scanner/assets/logo-hkiei.png 為投創教育 HKIEI 的標誌，不屬於上述軟件授權範圍。
+你可以在個人修改版本中保留該標誌；如要移除標誌、或在其他用途使用，請先取得投創教育同意。
+
+────────────────────────────────────────
+第三方程式碼
+
+本 skill 部分程式源自 day-trader-skill v2.0.0（https://github.com/Jakeschincariol/day-trader-skill），
+以 MIT 授權發布。按 MIT 授權要求，原版權及授權聲明如下：
+
+MIT License
+
+Copyright (c) 2026 Jake Schincariol
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+────────────────────────────────────────
+市場數據
+
+本 skill 只讀取公開的免費數據：Yahoo Finance 的股價圖表接口、Nasdaq Trader 的美股代號檔，
+以及港交所的證券名單。數據版權屬各提供者，使用者須自行遵守各網站的使用條款，只作個人參考。

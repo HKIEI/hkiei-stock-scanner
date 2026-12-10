@@ -1,0 +1,21 @@
+{
+  "name": "hkiei-stock-scanner",
+  "description": "投創教育 HKIEI 股票形態掃描：按 12 條機械技術規則掃描美股及港股（預設成交額最高的美股 2,500 隻、港股 1,000 隻），輸出互動 HTML 報告。",
+  "version": "1.0.0",
+  "author": {
+    "name": "投創教育 HKIEI",
+    "url": "https://hkiei.com"
+  },
+  "homepage": "https://github.com/hkiei/hkiei-stock-scanner",
+  "repository": "https://github.com/hkiei/hkiei-stock-scanner",
+  "license": "PolyForm-Noncommercial-1.0.0",
+  "keywords": [
+    "claude-code",
+    "claude-skills",
+    "stock-scanner",
+    "technical-analysis",
+    "hong-kong-stocks",
+    "us-stocks",
+    "hkiei"
+  ]
+}

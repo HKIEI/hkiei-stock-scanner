@@ -51,7 +51,7 @@ BACKOFF = 5.0       # 遇到 429 後等候再試一次（秒）
 SLEEP = time.sleep  # 測試會替換
 BAR_MIN = 5
 MAX_CONFIRM = 200   # ORB 第二階段最多讀取多少張 v8 圖
-MAX_DETAIL = 300    # 日線第二階段最多讀取多少張完整日K
+MAX_DETAIL = 300    # 日線第二階段最多讀取多少張完整日線圖
 WORKERS = 4
 MIN_DAILY_BARS = 30
 DAILY_RANGE = "3mo"
@@ -681,7 +681,7 @@ def rsi(closes, n=14):
 
 
 def daily_bars(series, now_utc, market="us"):
-    """已完成的日K [{d,o,h,l,c,v}]：未收市的當日K不計，時鐘之後的不計。"""
+    """已完成的日線數據 [{d,o,h,l,c,v}]：未收市的當日數據不計，時鐘之後的不計。"""
     now = to_local(now_utc, market)
     today = now.date()
     end = session_end(today, market)
@@ -806,7 +806,7 @@ def _r(x, n=2):
 
 def liquidity_inputs(sym, meta, bars, now_utc, mk, hist=None):
     """-> (價, 成交量, 是否交易中)。交易中 Yahoo 的 regularMarketVolume 只是開市至今的成交，
-    會令大部分股票「成交不足」；此時改用最近一個完整交易日的成交量（完整日K），
+    會令大部分股票「成交不足」；此時改用最近一個完整交易日的成交量（完整日線圖），
     其次用已記錄的成交額，兩者都沒有就回傳 None（只按股價篩選）。"""
     price = meta.get("regularMarketPrice")
     if price is None and bars:
@@ -822,7 +822,7 @@ def liquidity_inputs(sym, meta, bars, now_utc, mk, hist=None):
     if live:
         vol = None
         if bars and bars[-1].get("v") is not None:
-            vol = bars[-1]["v"]                     # daily_bars 已剔除未完成的當日K
+            vol = bars[-1]["v"]                     # daily_bars 已剔除未完成的當日數據
         elif hist and hist.get(sym) and price:
             done = {k: v for k, v in hist[sym].items() if k < to_local(now_utc, mk).date().isoformat()}
             if done:
@@ -834,7 +834,7 @@ def liquidity_inputs(sym, meta, bars, now_utc, mk, hist=None):
 
 def scan_daily(data, symbols, now_utc, min_price, min_volume, min_turnover=0.0, detail=None, bench=None,
                floors=None, turnover_hist=None):
-    """純函數。data = {代號: series}（spark 或 v8）；detail = {代號: v8 series}（有就用完整日K）；
+    """純函數。data = {代號: series}（spark 或 v8）；detail = {代號: v8 series}（有就用完整日線圖）；
     bench = {市場: (基準, {日期: 收市})}；floors = {市場: (價, 量, 額)} 覆蓋單一門檻。
     回傳 (hits, counts, last_date)。"""
     hits, dates, by_market = [], {}, {}
@@ -917,12 +917,12 @@ def scan_daily(data, symbols, now_utc, min_price, min_volume, min_turnover=0.0, 
 # ---------------------------------------------------------------- 開市區間突破
 
 def slot(day, k):
-    """美股第 k 支 5 分鐘K 的開始時間（與原版相容）。"""
+    """美股 5 分鐘圖第 k 個時段的開始時間（與原版相容）。"""
     return datetime.datetime.combine(day, OPEN) + datetime.timedelta(minutes=BAR_MIN * k)
 
 
 def slots(day, market="us", cutoff=None):
-    """當日所有 5 分鐘K 的開始時間（跳過午休），只計在 cutoff 前已完成的。"""
+    """當日 5 分鐘圖所有時段的開始時間（跳過午休），只計在 cutoff 前已完成的。"""
     out = []
     for a, b in session(day, market) or []:
         t = datetime.datetime.combine(day, a)
@@ -1019,7 +1019,7 @@ def orb_window(now_utc, at, or_minutes, until, explicit_day=None, market="us"):
             raise ScanError("%s %s 已於%s時間 %s 收市。可用 --at 10:15 重播當日。"
                             % (MARKETS[market]["name"], day_label(day), tz, hm(close_dt)))
     if cutoff < first_close:
-        raise ScanError("現在是%s時間 %s：%d 分鐘開市區間由 %s 至 %s，之後第一支 5 分鐘K於 %s 完成。"
+        raise ScanError("現在是%s時間 %s：%d 分鐘開市區間由 %s 至 %s，之後第一個 5 分鐘時段於 %s 完成。"
                         "請在 %s 之後再執行 orb。"
                         % (tz, hm(cutoff), or_minutes, hm(open_dt), hm(range_end), hm(first_close),
                            hm(first_close)))
@@ -1435,7 +1435,7 @@ def cmd_daily(a):
                 record_turnover(data, now)
             except OSError:
                 pass
-        # 第二階段：流動性合格的，按成交額排序，逐隻讀完整日K
+        # 第二階段：流動性合格的，按成交額排序，逐隻讀完整日線圖
         liquid = []
         for s in symbols:
             sd = data.get(s)
@@ -1456,7 +1456,7 @@ def cmd_daily(a):
         cap = a.max_detail if a.max_detail else len(liquid)
         want = [s for s, _ in liquid[:cap]]
         if want:
-            progress(a, "第二階段：%s 隻的完整日K（開高低收量）..." % n0(len(want)))
+            progress(a, "第二階段：%s 隻的完整日線圖（開高低收量）..." % n0(len(want)))
             detail, _dfail = fetch_charts(want, DAILY_RANGE, "1d", a.pause, a.workers, a)
     bench = bench_returns(dict(data, **detail), now, markets)
     hits, counts, last_date = scan_daily(data, symbols, now, 0, 0, 0, detail=detail, bench=bench, floors=floors,
@@ -1513,15 +1513,15 @@ def cmd_daily(a):
                                        ("、成交額 ≥ %s%s" % (MARKETS[m]["cur"], big(f[2]))) if f[2] else "")
                   for m, f in floors.items())
     print("流動性門檻：%s（指數不設門檻）" % fl)
-    basis = ("全部用完整日K（開高低收量）" if counts["ohlcv"] == counts["scanned"] else
-             "%s 隻用完整日K，%s 隻只有收市價（只計原版五個形態）"
+    basis = ("全部用完整日線圖（開高低收量）" if counts["ohlcv"] == counts["scanned"] else
+             "%s 隻用完整日線圖，%s 隻只有收市價（只計原版五個形態）"
              % (n0(counts["ohlcv"]), n0(counts["scanned"] - counts["ohlcv"])))
     print("通過門檻 %s 隻%s；實際掃描 %s 隻，%s。" % (
         n0(counts["fetched"] - counts["illiquid"]),
         ("，%d 隻數據少於 %d 日" % (counts["short"], MIN_DAILY_BARS)) if counts["short"] else "",
         n0(counts["scanned"]), basis))
     if not a.offline and counts["scanned"] > counts["ohlcv"] and a.max_detail:
-        print("（只有成交額最高的 %s 隻讀完整日K；--max-detail 0 可全部讀取，但較慢）" % n0(a.max_detail))
+        print("（只有成交額最高的 %s 隻讀完整日線圖；--max-detail 0 可全部讀取，但較慢）" % n0(a.max_detail))
     if bench:
         print("相對大市基準：%s" % "、".join(MARKETS[m]["bench_name"] for m in bench))
     if hits:
@@ -1622,7 +1622,7 @@ def cmd_orb(a):
     range_end = open_dt + datetime.timedelta(minutes=a.or_minutes)
     print("開市區間突破掃描｜%s｜%s" % (mk["name"], day_label(day)))
     print("數據截至：%s" % dual_clock(cutoff, market))
-    print("開市區間：首 %d 分鐘（%s 至 %s），5 分鐘K線，Yahoo 數據（有延遲，非即時）"
+    print("開市區間：首 %d 分鐘（%s 至 %s），5 分鐘圖，Yahoo 數據（有延遲，非即時）"
           % (a.or_minutes, hm(open_dt), hm(range_end)))
     print(status_line(scan_status(len(symbols), counts["fetched"]), len(symbols), counts["fetched"], nfailed,
                       summarize_failures(failed, symbols)))
@@ -1944,7 +1944,7 @@ def main(argv=None):
     common(p)
     p.add_argument("--min-turnover", type=float, help="最低成交額（港股預設 2,000 萬港元）")
     p.add_argument("--max-detail", type=int, default=MAX_DETAIL,
-                   help="第二階段讀完整日K的上限，按成交額（%d；0 = 全部）" % MAX_DETAIL)
+                   help="第二階段讀完整日線圖的上限，按成交額（%d；0 = 全部）" % MAX_DETAIL)
     p.add_argument("--workers", type=int, default=WORKERS, help="同時讀取多少張圖（%d）" % WORKERS)
     p = sub.add_parser("orb", help="今日開市區間突破")
     common(p)

@@ -285,7 +285,7 @@ class Daily(unittest.TestCase):
     def test_liquidity_filter(self):
         # meta 是 Yahoo 截至週一上午 10:50 的數據，成交量只是當日開市至今的數字。
         # 改良版不會用這個未完成的成交量判斷流動性（原版會令大部分股票「成交不足」）：
-        # spark 沒有完整日K成交量，亦沒有成交額記錄，所以只按股價篩選。
+        # spark 沒有完整日線圖成交量，亦沒有成交額記錄，所以只按股價篩選。
         hits, counts, _ = scan.scan_daily(self.data, self.syms, scan.parse_now("2026-10-19 10:50"), 5, 1000000)
         self.assertEqual(counts["illiquid"], 1)     # 只有 PLUG 低於 $5
         self.assertEqual(counts["scanned"], 18)

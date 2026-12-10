@@ -61,17 +61,17 @@ MARKET_ORDER = ("us", "hk")
 
 RULES = [
     ("突破", "breakout_20d", "收市價創 20 日新高", "最新收市價高於之前 20 個交易日的每一個收市價。", "收市價"),
-    ("突破", "breakout_20d_high", "收市升穿 20 日最高價", "最新收市價高於之前 20 個交易日的最高價，比收市價新高嚴格。", "完整日K"),
-    ("突破", "orb", "開市區間突破", "開市後首 15 分鐘的最高價為區間頂；之後第一支 5 分鐘K線收市價高於區間頂。", "5 分鐘K"),
+    ("突破", "breakout_20d_high", "收市升穿 20 日最高價", "最新收市價高於之前 20 個交易日的最高價，比收市價新高嚴格。", "完整日線圖"),
+    ("突破", "orb", "開市區間突破", "開市後首 15 分鐘的最高價為區間頂；之後 5 分鐘圖上首次出現收市價高於區間頂。", "5 分鐘圖"),
     ("趨勢", "bull_flag", "牛旗整固", "最後 5 日之前的 10 日累升逾 10%，最後 5 個收市價的波幅少於 5%。", "收市價"),
     ("趨勢", "reclaim_ma20", "重上 20 天平均線", "前一日收市價低於 20 天平均線，最新收市價高於 20 天平均線。", "收市價"),
     ("趨勢", "strong_vs_market", "20 日跑贏大市", "20 日回報比基準（美股 SPY、港股恒指）高 10 個百分點或以上。", "收市價＋基準"),
-    ("量價", "volume_surge", "放量上升", "成交量達之前 20 日平均的 2 倍或以上，而且收市價上升。", "完整日K"),
-    ("量價", "gap_up", "裂口高開", "開市價比前一日收市價高 3% 或以上。", "完整日K"),
-    ("量價", "nr7", "7 日最窄波幅（NR7）", "最新一日的最高價與最低價差距，是 7 日內最窄。常被視為波動收窄。", "完整日K"),
+    ("量價", "volume_surge", "放量上升", "成交量達之前 20 日平均的 2 倍或以上，而且收市價上升。", "完整日線圖"),
+    ("量價", "gap_up", "裂口高開", "開市價比前一日收市價高 3% 或以上。", "完整日線圖"),
+    ("量價", "nr7", "7 日最窄波幅（NR7）", "最新一日的最高價與最低價差距，是 7 日內最窄。常被視為波動收窄。", "完整日線圖"),
     ("反彈", "oversold", "超賣", "14 日 RSI（Wilder 計法）低於 30。", "收市價"),
     ("反彈", "oversold_bounce", "超賣後回升", "前一日 RSI 低於 30，最新收市價上升。", "收市價"),
-    ("警示", "gap_down", "裂口低開", "開市價比前一日收市價低 3% 或以上。列出作風險提示，不屬看好形態。", "完整日K"),
+    ("警示", "gap_down", "裂口低開", "開市價比前一日收市價低 3% 或以上。列出作風險提示，不屬看好形態。", "完整日線圖"),
 ]
 
 TEMPLATE = r"""<!doctype html>
@@ -292,12 +292,12 @@ D.markets.forEach(function(M){
   }else{p.appendChild(el("div","banner partial","本次沒有執行這個市場的日線掃描。"));}
   if(daily&&daily.status!=="failed"){
     var k=el("dl","kpis");
-    [["掃描股票",daily.universe,"隻"],["通過流動性門檻",daily.scanned,"隻"],["使用完整日K",daily.ohlcv,"隻"],["符合規則",hits.length,"隻"],["多重規則（3 條以上）",M.multi.length,"隻"]].forEach(function(x){
+    [["掃描股票",daily.universe,"隻"],["通過流動性門檻",daily.scanned,"隻"],["使用完整日線圖",daily.ohlcv,"隻"],["符合規則",hits.length,"隻"],["多重規則（3 條以上）",M.multi.length,"隻"]].forEach(function(x){
       var d=el("div","kpi");d.appendChild(el("dt",null,x[0]));var dd=el("dd",null,fmt(x[1],0));dd.appendChild(el("small",null,x[2]));d.appendChild(dd);k.appendChild(d);});
     p.appendChild(k);
     p.appendChild(el("p","meta-line","收市數據截至 "+(M.as_of||"—")+"（"+M.tz_note+"）｜流動性門檻："+(M.floor||"—")+"｜相對大市基準："+M.bench));
     if(daily.scope)p.appendChild(el("p","meta-line","掃描範圍："+daily.scope+"。不在範圍內的股票沒有檢查。"));
-    if(daily.ohlcv<daily.scanned)p.appendChild(el("p","meta-line","只有成交額最高的 "+fmt(daily.ohlcv,0)+" 隻讀取了完整日K；其餘只計算收市價形態（突破 20 日新高、牛旗、重上 20 天線、超賣、超賣後回升、跑贏大市）。"));
+    if(daily.ohlcv<daily.scanned)p.appendChild(el("p","meta-line","只有成交額最高的 "+fmt(daily.ohlcv,0)+" 隻讀取了完整日線圖；其餘只計算收市價形態（突破 20 日新高、牛旗、重上 20 天線、超賣、超賣後回升、跑贏大市）。"));
   }
   // 重點關注
   if(M.focus.length){
@@ -343,10 +343,10 @@ rp.appendChild(el("h2","sec","這個 skill 如何找出股票"));
 var ol=el("ol","howto");
 ["先按流動性門檻剔除股價太低或成交太少的股票（美股：股價 US$5 或以上、成交量 100 萬股或以上；港股：股價 HK$1 或以上、成交額 HK$2,000 萬或以上；指數不設門檻）。",
  "預設只掃描平均成交額最高的美股 2,500 隻及港股 1,000 隻（可改為全市場）；排名每星期按全市場成交額更新一次。",
- "以 Yahoo 批量報價讀取約 3 個月的日線收市價；再按成交額由高至低，為最多 300 隻股票讀取完整日K（開市價、最高價、最低價、收市價、成交量）。市場交易中，流動性以最近一個完整交易日的成交量判斷。",
+ "以 Yahoo 批量報價讀取約 3 個月的日線收市價；再按成交額由高至低，為最多 300 隻股票讀取完整日線圖（開市價、最高價、最低價、收市價、成交量）。市場交易中，流動性以最近一個完整交易日的成交量判斷。",
  "逐隻檢查下表 12 條機械規則，符合任何一條就列出。只有收市價數據的股票，只檢查標明「收市價」的規則。",
  "結果按成交額排序；報告另外把同時符合 3 條或以上看好方向規則的股票排在前面，方便優先查看。",
- "盤中（開市 20 分鐘後）可另外執行開市區間突破掃描，以 5 分鐘K線判斷。"].forEach(function(x){ol.appendChild(el("li",null,x));});
+ "盤中（開市 20 分鐘後）可另外執行開市區間突破掃描，以 5 分鐘圖判斷。"].forEach(function(x){ol.appendChild(el("li",null,x));});
 rp.appendChild(ol);
 var tw=el("div","tbl-wrap"),t=el("table","rules");var hr=el("tr");["類別","規則","條件","所需數據"].forEach(function(x){hr.appendChild(el("th",null,x));});
 var thd=el("thead");thd.appendChild(hr);t.appendChild(thd);var tb=el("tbody");
@@ -387,7 +387,7 @@ function detailCell(h,colspan){
    ["20 天平均線",fmt(h.ma20)],["20 日最高價",h.high20!=null?fmt(h.high20):"—（只有收市價）"],["ATR（14 日）",fmt(h.atr14)],
    ["成交量／20 日均量",h.rel_volume!=null?fmt(h.rel_volume,1)+" 倍":"—"],["開市裂口",h.gap_pct!=null?pct(h.gap_pct):"—"],
    ["20 日相對大市",h.rs_20d!=null?(h.rs_20d>0?"+":"")+fmt(h.rs_20d,1)+" 個百分點":"—"],["成交額",(h.currency||"")+big(h.turnover)],
-   ["數據基礎",h.basis==="ohlcv"?"完整日K":"只有收市價"]].forEach(function(x){dl.appendChild(el("dt",null,x[0]));dl.appendChild(el("dd",null,x[1]));});
+   ["數據基礎",h.basis==="ohlcv"?"完整日線圖":"只有收市價"]].forEach(function(x){dl.appendChild(el("dt",null,x[0]));dl.appendChild(el("dd",null,x[1]));});
   g.appendChild(dl);td.appendChild(g);var r=el("tr","detail");r.appendChild(td);return r;}
 function table(M,hits,panel){
   var box=el("div");var tools=el("div","tools");var q=el("input");q.type="search";q.placeholder="搜尋代號或名稱";q.setAttribute("aria-label","搜尋代號或名稱");tools.appendChild(q);

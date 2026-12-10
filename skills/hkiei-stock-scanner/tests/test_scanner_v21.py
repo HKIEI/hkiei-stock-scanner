@@ -1,4 +1,4 @@
-"""改良版新增功能的測試：港股、時區、失敗處理、完整日K形態、相對大市。"""
+"""改良版新增功能的測試：港股、時區、失敗處理、完整日線圖形態、相對大市。"""
 import datetime
 import io
 import json
@@ -55,7 +55,7 @@ def hk_day_grid(day, price_fn, until="16:05"):
 
 
 def daily_series(n=40, start=D(2026, 10, 1), market="us", last=None):
-    """n 個交易日的日K，價格平穩；last = 最後一日的 (o, h, l, c, v)。"""
+    """n 個交易日的日線數據，價格平穩；last = 最後一日的 (o, h, l, c, v)。"""
     t, o, h, l, c, v = [], [], [], [], [], []
     d = start
     while len(t) < n:
